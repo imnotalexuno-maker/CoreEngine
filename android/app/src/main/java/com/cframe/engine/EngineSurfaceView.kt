@@ -1,6 +1,7 @@
 package com.cframe.engine
 
 import android.content.Context
+import android.view.MotionEvent
 import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.SurfaceView
@@ -9,6 +10,8 @@ class EngineSurfaceView(
     context: Context,
     private val onStatus: (String) -> Unit,
 ) : SurfaceView(context), SurfaceHolder.Callback {
+    private var lastTouchX = 0f
+    private var lastTouchY = 0f
     @Volatile private var resumed = true
     @Volatile private var surfaceReady = false
     @Volatile private var rendering = false
@@ -23,10 +26,27 @@ class EngineSurfaceView(
     external fun nativeSetMovement(x: Float, z: Float)
     external fun nativeJump(): Boolean
     external fun nativeReset()
+    external fun nativeLook(dx: Float, dy: Float)
 
     fun setMovement(x: Float, z: Float) = nativeSetMovement(x, z)
     fun jump(): Boolean = nativeJump()
     fun reset() = nativeReset()
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> { lastTouchX = event.x; lastTouchY = event.y; return true }
+            MotionEvent.ACTION_MOVE -> {
+                val dx = event.x - lastTouchX
+                val dy = event.y - lastTouchY
+                lastTouchX = event.x
+                lastTouchY = event.y
+                if (nativeSurfaceActive) nativeLook(dx * 0.008f, dy * 0.008f)
+                return true
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> return true
+        }
+        return true
+    }
 
     init {
         holder.addCallback(this)
