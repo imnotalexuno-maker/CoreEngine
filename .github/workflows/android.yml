@@ -44,6 +44,10 @@ jobs:
           "$nm_tool" -D --defined-only "$so" | grep -F 'Java_com_cframe_engine_EngineSurfaceView_nativeRenderFrame'
           "$nm_tool" -D --defined-only "$so" | grep -F 'Java_com_cframe_engine_EngineSurfaceView_nativeRendererStatus'
           "$nm_tool" -D --defined-only "$so" | grep -F 'Java_com_cframe_engine_EngineSurfaceView_nativeSurfaceDestroyed'
+          "$nm_tool" -D --defined-only "$so" | grep -F 'Java_com_cframe_engine_EngineSurfaceView_nativeSetMovement'
+          "$nm_tool" -D --defined-only "$so" | grep -F 'Java_com_cframe_engine_EngineSurfaceView_nativeJump'
+          "$nm_tool" -D --defined-only "$so" | grep -F 'Java_com_cframe_engine_EngineSurfaceView_nativeReset'
+          "$nm_tool" -D --defined-only "$so" | grep -F 'Java_com_cframe_engine_EngineSurfaceView_nativeLook'
       - name: Build Debug APK
         run: ./gradlew --no-daemon assembleDebug
       - name: Verify APK
@@ -59,14 +63,14 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp android/app/build/outputs/apk/debug/app-debug.apk dist/CFrame-Engine-v0.0.2-debug.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/CFrame-Engine-v0.0.3-debug.apk
           sha256sum dist/CFrame-Engine-v0.0.2-debug.apk | tee dist/SHA256SUMS.txt
           test -s dist/CFrame-Engine-v0.0.2-debug.apk
           ls -lh dist
       - name: Upload verified APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CFrame-Engine-v0.0.2-debug-${{ github.sha }}
+          name: CFrame-Engine-v0.0.3-debug-${{ github.sha }}
           path: dist/
           if-no-files-found: error
           retention-days: 14
