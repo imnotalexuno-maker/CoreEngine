@@ -139,7 +139,7 @@ impl RobloxRuntime {
             .dom
             .vector3_property(self.root_part, "AssemblyLinearVelocity")
             .unwrap_or_default();
-        if position.y > 2.9 || velocity.y > 0.25 {
+        if position.y > 3.1 || velocity.y.abs() > 0.5 {
             return Ok(false);
         }
         self.dom.set_property_by_name(
