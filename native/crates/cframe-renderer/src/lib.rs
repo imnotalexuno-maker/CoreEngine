@@ -48,6 +48,8 @@ pub struct GpuRenderer {
     depth_view: TextureView,
     runtime: RobloxRuntime,
     last_frame: Instant,
+    camera_yaw: f32,
+    camera_pitch: f32,
 }
 
 impl GpuRenderer {
@@ -145,7 +147,7 @@ struct Out { @builtin(position) clip: vec4<f32>, @location(0) color: vec3<f32> }
         let runtime = RobloxRuntime::new().map_err(|e| format!("Rook runtime: {e}"))?;
         Ok(Self { surface, _instance: instance, _window: window, device, queue, config,
             backend: format!("{:?}", info.backend), adapter_name: info.name, pipeline, camera_buffer,
-            camera_bind_group, vertex_buffer, depth_texture, depth_view, runtime, last_frame: Instant::now() })
+            camera_bind_group, vertex_buffer, depth_texture, depth_view, runtime, last_frame: Instant::now(), camera_yaw: 0.0, camera_pitch: 0.25 })
     }
 
     pub fn diagnostic(&self) -> String {
@@ -168,6 +170,11 @@ struct Out { @builtin(position) clip: vec4<f32>, @location(0) color: vec3<f32> }
 
     pub fn jump(&mut self) -> Result<bool, String> { self.runtime.jump().map_err(|e| e.to_string()) }
 
+    pub fn look(&mut self, dx: f32, dy: f32) {
+        self.camera_yaw = (self.camera_yaw + dx).rem_euclid(std::f32::consts::TAU);
+        self.camera_pitch = (self.camera_pitch - dy).clamp(-0.35, 0.9);
+    }
+
     pub fn reset(&mut self) -> Result<(), String> {
         self.runtime = RobloxRuntime::new().map_err(|e| e.to_string())?;
         Ok(())
@@ -180,7 +187,7 @@ struct Out { @builtin(position) clip: vec4<f32>, @location(0) color: vec3<f32> }
         self.runtime.advance(dt).map_err(|e| format!("Rook physics step: {e}"))?;
         let scene = snapshot(&self.runtime);
         let target = Vec3::new(scene.camera_target.x, scene.camera_target.y + 1.0, scene.camera_target.z);
-        let eye = target + Vec3::new(0.0, 7.5, 18.0);
+        let eye = target + Vec3::new(self.camera_yaw.sin() * 18.0, 7.5 + self.camera_pitch.sin() * 12.0, self.camera_yaw.cos() * 18.0);
         let view = Mat4::look_at_rh(eye, target, Vec3::Y);
         let projection = Mat4::perspective_rh(55.0_f32.to_radians(),
             self.config.width as f32 / self.config.height.max(1) as f32, 0.1, 300.0);
