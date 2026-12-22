@@ -132,7 +132,8 @@ impl RobloxRuntime {
     pub fn jump(&mut self) -> Result<bool, DomError> {
         let position = self
             .dom
-            .vector3_property(self.root_part, "Position")
+            .cframe_property(self.root_part, "CFrame")
+            .map(|cframe| cframe.position)
             .unwrap_or_default();
         let velocity = self
             .dom
@@ -163,7 +164,8 @@ impl RobloxRuntime {
     fn update_character_visuals(&mut self) -> Result<(), DomError> {
         let root = self
             .dom
-            .vector3_property(self.root_part, "Position")
+            .cframe_property(self.root_part, "CFrame")
+            .map(|cframe| cframe.position)
             .unwrap_or_default();
         for (id, offset) in &self.visual_parts {
             self.dom.set_property_by_name(
@@ -231,7 +233,7 @@ mod tests {
         for _ in 0..120 {
             runtime.advance(1.0 / 60.0).expect("physics frame");
         }
-        let position = runtime.dom.vector3_property(runtime.root_part, "Position").unwrap();
+        let position = runtime.dom.cframe_property(runtime.root_part, "CFrame").unwrap().position;
         assert!(position.y > 2.0 && position.y < 3.1, "expected grounded root, got y={}", position.y);
     }
 
