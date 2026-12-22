@@ -31,7 +31,7 @@ jobs:
         run: cargo ndk --target aarch64-linux-android --platform 26 --output-dir ../android/app/src/main/jniLibs build --release -p cframe-android
       - name: Test portable Rust core
         working-directory: native
-        run: cargo test -p cframe-core
+        run: RUSTFLAGS="-C link-arg=-lstdc++" cargo test -p cframe-core
       - name: Verify JNI exports
         run: |
           set -euo pipefail
