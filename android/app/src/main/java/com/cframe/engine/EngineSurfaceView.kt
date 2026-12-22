@@ -24,7 +24,7 @@ class EngineSurfaceView(
     external fun nativeRendererStatus(): String
     external fun nativeSurfaceDestroyed()
     external fun nativeSetMovement(x: Float, z: Float)
-    external fun nativeJump(): Boolean
+    external fun nativeJump()
     external fun nativeReset()
     external fun nativeLook(dx: Float, dy: Float)
 
