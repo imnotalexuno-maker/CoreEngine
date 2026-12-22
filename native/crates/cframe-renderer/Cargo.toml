@@ -3,3 +3,9 @@ name = "cframe-renderer"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+
+[dependencies]
+ndk = { version = "0.9", features = ["nativewindow"] }
+raw-window-handle = "0.6.2"
+wgpu = { version = "0.19.4", default-features = false, features = ["wgsl"] }
+pollster = "0.3"
