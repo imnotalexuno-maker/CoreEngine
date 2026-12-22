@@ -181,6 +181,15 @@ pub extern "system" fn Java_com_cframe_engine_EngineSurfaceView_nativeReset(_env
         }
     }
 }
+#[no_mangle]
+pub extern "system" fn Java_com_cframe_engine_EngineSurfaceView_nativeLook(
+    _env: JNIEnv, _this: JObject, dx: jfloat, dy: jfloat,
+) {
+    if let Ok(mut state) = engine().lock() {
+        if let Some(renderer) = state.renderer.as_mut() { renderer.look(dx, dy); }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     #[test]
