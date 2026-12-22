@@ -168,12 +168,12 @@ impl RobloxRuntime {
         for (id, offset) in &self.visual_parts {
             self.dom.set_property_by_name(
                 *id,
-                "Position",
-                Value::Vector3(Vector3::new(
+                "CFrame",
+                Value::CFrame(CFrame::from_position(Vector3::new(
                     root.x + offset.x(),
                     root.y + offset.y(),
                     root.z + offset.z(),
-                )),
+                ).0)),
             )?;
         }
         Ok(())
@@ -196,7 +196,7 @@ fn create_part(
     let part = dom.create_by_name("Part")?;
     dom.set_name(part, name.to_owned())?;
     dom.set_parent(part, Some(parent))?;
-    dom.set_property_by_name(part, "Position", Value::Vector3(position))?;
+    dom.set_property_by_name(part, "CFrame", Value::CFrame(CFrame::from_position(position.0)))?;
     dom.set_property_by_name(part, "Size", Value::Vector3(size))?;
     dom.set_property_by_name(part, "Anchored", Value::Bool(anchored))?;
     dom.set_property_by_name(part, "CanCollide", Value::Bool(can_collide))?;
