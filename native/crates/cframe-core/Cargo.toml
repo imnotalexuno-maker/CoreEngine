@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+glam.workspace = true
 rook-dom.workspace = true
 rook-types.workspace = true
 rook-physics.workspace = true

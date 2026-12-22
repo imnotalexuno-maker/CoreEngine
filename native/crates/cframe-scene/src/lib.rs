@@ -1,10 +1,8 @@
 //! Scene extraction from the one Rook-backed CFrame runtime.
-use cframe_core::{RenderPart, RobloxRuntime, Vector3};
+use cframe_core::{RenderPart, RobloxRuntime};
+use glam::Vec3;
 
-pub struct SceneSnapshot {
-    pub parts: Vec<RenderPart>,
-    pub camera_target: Vector3,
-}
+pub struct SceneSnapshot { pub parts: Vec<RenderPart>, pub camera_target: Vec3 }
 
 pub fn snapshot(runtime: &RobloxRuntime) -> SceneSnapshot {
     SceneSnapshot { parts: runtime.render_parts(), camera_target: runtime.camera_target() }
@@ -18,6 +16,6 @@ mod tests {
         let runtime = RobloxRuntime::new().expect("runtime");
         let scene = snapshot(&runtime);
         assert_eq!(scene.parts.len(), 10);
-        assert!(scene.parts.iter().any(|part| part.size.x() > 100.0));
+        assert!(scene.parts.iter().any(|part| part.size.x > 100.0));
     }
 }

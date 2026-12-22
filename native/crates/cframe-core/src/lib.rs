@@ -3,6 +3,7 @@
  //! Rook supplies the Instance/DataModel, Roblox math types, and Rapier-backed
  //! Roblox physics. This is a deliberately small local subset, not complete
  //! Roblox compatibility.
+use glam::Vec3;
 use rook_dom::{Dom, DomError, InstanceId};
 use rook_physics::Physics;
 pub use rook_types::{CFrame, Value, Vector3};
@@ -13,12 +14,11 @@ const JUMP_SPEED: f32 = 38.0;
 
 #[derive(Clone, Copy, Debug)]
 pub struct RenderPart {
-    pub center: Vector3,
-    pub size: Vector3,
+    pub center: Vec3,
+    pub size: Vec3,
     pub color: [f32; 3],
 }
 
-/// Owns the single local DataModel, Workspace, scene fixtures and physics world.
 pub struct RobloxRuntime {
     pub dom: Dom,
     pub workspace: InstanceId,
@@ -35,37 +35,24 @@ impl RobloxRuntime {
     pub fn new() -> Result<Self, DomError> {
         let mut dom = Dom::new();
         let workspace = dom.get_service("Workspace")?;
-        let baseplate = create_part(
-            &mut dom, "Baseplate", workspace, Vector3::new(0.0, 0.0, 0.0),
-            Vector3::new(128.0, 1.0, 128.0), true, true,
-        )?;
+        let baseplate = create_part(&mut dom, "Baseplate", workspace, Vector3::new(0.0, 0.0, 0.0), Vector3::new(128.0, 1.0, 128.0), true, true)?;
         let mut renderable_parts = vec![baseplate];
-
-        let spawn = create_part(
-            &mut dom, "SpawnLocation", workspace, Vector3::new(0.0, 0.5, 0.0),
-            Vector3::new(6.0, 1.0, 6.0), true, true,
-        )?;
+        let spawn = create_part(&mut dom, "SpawnLocation", workspace, Vector3::new(0.0, 0.5, 0.0), Vector3::new(6.0, 1.0, 6.0), true, true)?;
         renderable_parts.push(spawn);
-
         for (name, position, size) in [
             ("Block_A", Vector3::new(6.0, 1.5, 0.0), Vector3::new(3.0, 2.0, 3.0)),
             ("Block_B", Vector3::new(-5.0, 2.0, -4.0), Vector3::new(2.0, 3.0, 2.0)),
         ] {
             renderable_parts.push(create_part(&mut dom, name, workspace, position, size, true, true)?);
         }
-
         let character = dom.create_by_name("Model")?;
         dom.set_name(character, "LocalPlayer".to_owned())?;
         dom.set_parent(character, Some(workspace))?;
         let humanoid = dom.create_by_name("Humanoid")?;
         dom.set_name(humanoid, "Humanoid".to_owned())?;
         dom.set_parent(humanoid, Some(character))?;
-        let root_part = create_part(
-            &mut dom, "HumanoidRootPart", character, Vector3::new(0.0, 8.0, 0.0),
-            Vector3::new(2.0, 4.0, 2.0), false, true,
-        )?;
+        let root_part = create_part(&mut dom, "HumanoidRootPart", character, Vector3::new(0.0, 8.0, 0.0), Vector3::new(2.0, 4.0, 2.0), false, true)?;
         dom.set_property_by_name(root_part, "Transparency", Value::Float32(1.0))?;
-
         let mut visual_parts = Vec::new();
         for (name, offset, size) in [
             ("Torso", Vector3::new(0.0, 0.45, 0.0), Vector3::new(1.5, 2.0, 0.9)),
@@ -75,18 +62,11 @@ impl RobloxRuntime {
             ("LeftLeg", Vector3::new(-0.4, -1.45, 0.0), Vector3::new(0.65, 1.8, 0.75)),
             ("RightLeg", Vector3::new(0.4, -1.45, 0.0), Vector3::new(0.65, 1.8, 0.75)),
         ] {
-            let part = create_part(
-                &mut dom, name, character,
-                Vector3::new(offset.x(), 8.0 + offset.y(), offset.z()), size, true, false,
-            )?;
+            let part = create_part(&mut dom, name, character, Vector3::new(offset.x(), 8.0 + offset.y(), offset.z()), size, true, false)?;
             visual_parts.push((part, offset));
             renderable_parts.push(part);
         }
-
-        let mut runtime = Self {
-            dom, workspace, baseplate, character, root_part, physics: Physics::new(),
-            visual_parts, renderable_parts, move_direction: Vector3::ZERO,
-        };
+        let mut runtime = Self { dom, workspace, baseplate, character, root_part, physics: Physics::new(), visual_parts, renderable_parts, move_direction: Vector3::ZERO };
         runtime.physics.sync(&mut runtime.dom);
         Ok(runtime)
     }
@@ -95,21 +75,14 @@ impl RobloxRuntime {
         let direction = Vector3::new(x.clamp(-1.0, 1.0), 0.0, z.clamp(-1.0, 1.0));
         self.move_direction = if direction.magnitude() > 1.0 { direction.unit() } else { direction };
         let current = self.dom.vector3_property(self.root_part, "AssemblyLinearVelocity").unwrap_or_default();
-        self.dom.set_property_by_name(
-            self.root_part, "AssemblyLinearVelocity",
-            Value::Vector3(Vector3::new(self.move_direction.x() * WALK_SPEED, current.y, self.move_direction.z() * WALK_SPEED)),
-        )
+        self.dom.set_property_by_name(self.root_part, "AssemblyLinearVelocity", Value::Vector3(Vector3::new(self.move_direction.x() * WALK_SPEED, current.y, self.move_direction.z() * WALK_SPEED)))
     }
 
     pub fn jump(&mut self) -> Result<bool, DomError> {
-        let position = self.dom.cframe_property(self.root_part, "CFrame")
-            .map(|cframe| cframe.position).unwrap_or_default();
+        let position = self.dom.cframe_property(self.root_part, "CFrame").map(|cframe| cframe.position).unwrap_or_default();
         let velocity = self.dom.vector3_property(self.root_part, "AssemblyLinearVelocity").unwrap_or_default();
         if position.y > 3.1 || velocity.y.abs() > 0.5 { return Ok(false); }
-        self.dom.set_property_by_name(
-            self.root_part, "AssemblyLinearVelocity",
-            Value::Vector3(Vector3::new(self.move_direction.x() * WALK_SPEED, JUMP_SPEED, self.move_direction.z() * WALK_SPEED)),
-        )?;
+        self.dom.set_property_by_name(self.root_part, "AssemblyLinearVelocity", Value::Vector3(Vector3::new(self.move_direction.x() * WALK_SPEED, JUMP_SPEED, self.move_direction.z() * WALK_SPEED)))?;
         Ok(true)
     }
 
@@ -121,15 +94,9 @@ impl RobloxRuntime {
     }
 
     fn update_character_visuals(&mut self) -> Result<(), DomError> {
-        let root = self.dom.cframe_property(self.root_part, "CFrame")
-            .map(|cframe| cframe.position).unwrap_or_default();
+        let root = self.dom.cframe_property(self.root_part, "CFrame").map(|cframe| cframe.position).unwrap_or_default();
         for (id, offset) in &self.visual_parts {
-            self.dom.set_property_by_name(
-                *id, "CFrame",
-                Value::CFrame(CFrame::from_position(Vector3::new(
-                    root.x + offset.x(), root.y + offset.y(), root.z + offset.z(),
-                ).0)),
-            )?;
+            self.dom.set_property_by_name(*id, "CFrame", Value::CFrame(CFrame::from_position(Vec3::new(root.x + offset.x(), root.y + offset.y(), root.z + offset.z()))))?;
         }
         Ok(())
     }
@@ -152,18 +119,13 @@ impl RobloxRuntime {
         }).collect()
     }
 
-    pub fn camera_target(&self) -> Vector3 {
-        self.dom.cframe_property(self.root_part, "CFrame")
-            .map(|cframe| cframe.position).unwrap_or_default()
+    pub fn camera_target(&self) -> Vec3 {
+        self.dom.cframe_property(self.root_part, "CFrame").map(|cframe| cframe.position).unwrap_or_default()
     }
-
     pub fn instance_count(&self) -> usize { self.dom.len() }
 }
 
-fn create_part(
-    dom: &mut Dom, name: &str, parent: InstanceId, position: Vector3,
-    size: Vector3, anchored: bool, can_collide: bool,
-) -> Result<InstanceId, DomError> {
+fn create_part(dom: &mut Dom, name: &str, parent: InstanceId, position: Vector3, size: Vector3, anchored: bool, can_collide: bool) -> Result<InstanceId, DomError> {
     let part = dom.create_by_name("Part")?;
     dom.set_name(part, name.to_owned())?;
     dom.set_parent(part, Some(parent))?;
