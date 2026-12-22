@@ -1,0 +1,45 @@
+name: CFrame Engine Android ARM64
+on:
+  push:
+    branches: [migration/cframe-native-android]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: aarch64-linux-android }
+      - uses: android-actions/setup-android@v3
+        with: { packages: 'platform-tools' }
+      - name: Install Android packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager --install "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
+      - run: cargo install cargo-ndk --version 4.1.2 --locked
+      - name: Build Rust ARM64
+        working-directory: native
+        run: cargo ndk --target aarch64-linux-android --platform 23 --output-dir ../android/app/src/main/jniLibs build --release -p cframe-android
+      - name: Test Rust workspace
+        working-directory: native
+        run: cargo test -p cframe-core -p cframe-android
+      - run: ./gradlew --no-daemon assembleDebug
+      - name: Verify APK
+        run: |
+          set -euo pipefail
+          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$apk"
+          unzip -l "$apk" | grep -F 'lib/arm64-v8a/libcframe_android.so'
+          "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner" verify "$apk"
+          "$ANDROID_SDK_ROOT/build-tools/36.0.0/zipalign" -c 4 "$apk"
+          sha256sum "$apk" | tee apk-sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cframe-engine-indev-arm64-${{ github.sha }}
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            apk-sha256.txt
+          retention-days: 14
