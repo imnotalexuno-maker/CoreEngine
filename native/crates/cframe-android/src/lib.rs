@@ -1,7 +1,7 @@
 use std::sync::{Mutex, OnceLock};
 
 use jni::objects::{JClass, JObject};
-use jni::sys::{jboolean, jint, jstring, JNI_TRUE};
+use jni::sys::{jboolean, jfloat, jint, jstring, JNI_TRUE};
 use jni::JNIEnv;
 use ndk::native_window::NativeWindow;
 
@@ -152,6 +152,35 @@ pub extern "system" fn Java_com_cframe_engine_EngineSurfaceView_nativeSurfaceDes
     }
 }
 
+#[no_mangle]
+pub extern "system" fn Java_com_cframe_engine_EngineSurfaceView_nativeSetMovement(_env: JNIEnv, _this: JObject, x: jfloat, z: jfloat) {
+    if let Ok(mut state) = engine().lock() {
+        if let Some(renderer) = state.renderer.as_mut() {
+            let result = renderer.set_move_direction(x, z);
+            if let Err(error) = result { state.status = format!("Movement error: {error}"); }
+        }
+    }
+}
+#[no_mangle]
+pub extern "system" fn Java_com_cframe_engine_EngineSurfaceView_nativeJump(_env: JNIEnv, _this: JObject) -> jboolean {
+    let Ok(mut state) = engine().lock() else { return 0; };
+    let result = state.renderer.as_mut().map(|renderer| renderer.jump())
+        .unwrap_or_else(|| Err("renderer is not initialized".to_owned()));
+    match result {
+        Ok(true) => JNI_TRUE,
+        Ok(false) => 0,
+        Err(error) => { state.status = format!("Jump error: {error}"); 0 }
+    }
+}
+#[no_mangle]
+pub extern "system" fn Java_com_cframe_engine_EngineSurfaceView_nativeReset(_env: JNIEnv, _this: JObject) {
+    if let Ok(mut state) = engine().lock() {
+        if let Some(renderer) = state.renderer.as_mut() {
+            let result = renderer.reset();
+            if let Err(error) = result { state.status = format!("Reset error: {error}"); }
+        }
+    }
+}
 #[cfg(test)]
 mod tests {
     #[test]

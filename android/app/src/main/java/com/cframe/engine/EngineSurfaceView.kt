@@ -20,6 +20,13 @@ class EngineSurfaceView(
     external fun nativeRenderFrame(): Boolean
     external fun nativeRendererStatus(): String
     external fun nativeSurfaceDestroyed()
+    external fun nativeSetMovement(x: Float, z: Float)
+    external fun nativeJump(): Boolean
+    external fun nativeReset()
+
+    fun setMovement(x: Float, z: Float) = nativeSetMovement(x, z)
+    fun jump(): Boolean = nativeJump()
+    fun reset() = nativeReset()
 
     init {
         holder.addCallback(this)
