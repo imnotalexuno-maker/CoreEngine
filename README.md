@@ -10,7 +10,7 @@ This first renderer milestone presents a real GPU frame, but it does not yet dra
 
 ## Build
 
-Use JDK 17, Android SDK API 36, Build Tools 36.0.0, NDK 28.2.13676358, Rust stable with target `aarch64-linux-android`, and cargo-ndk 4.1.2. The `CFrame Engine Android ARM64` Actions workflow builds the native library, packages the Debug APK for `arm64-v8a`, checks JNI exports and APK contents, verifies APK signature/alignment, computes SHA-256, and uploads the APK artifact.
+Use JDK 17, Android SDK API 36, Build Tools 36.0.0, NDK 28.2.13676358, Rust stable with target `aarch64-linux-android`, and cargo-ndk 4.1.2. The Android app and Rust native library target API 26 or later because the selected NDK NativeWindow bindings link `libnativewindow`. The `CFrame Engine Android ARM64` Actions workflow builds the native library, packages the Debug APK for `arm64-v8a`, checks JNI exports and APK contents, verifies APK signature/alignment, computes SHA-256, and uploads the APK artifact.
 
 ## Runtime verification
 

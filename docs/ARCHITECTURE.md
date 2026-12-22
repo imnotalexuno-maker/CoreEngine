@@ -5,6 +5,8 @@
 - `native/crates/cframe-renderer`: wgpu 0.19 renderer. It enables Vulkan and GLES backends, creates an Android NDK surface, requests a compatible adapter/device/queue, configures the swapchain, and presents a real GPU clear frame. The selected backend and adapter are reported at runtime.
 - `native/crates/cframe-core` and `native/crates/cframe-scene`: remain the engine and scene boundaries; this milestone does not add scene geometry.
 
+The Android minimum SDK and cargo-ndk platform are both API 26 because `ndk`'s `nativewindow` feature links the `libnativewindow` NDK library.
+
 ## Handle lifetime and threading
 
 The JNI surface callback acquires an `ANativeWindow` reference. GPU initialization and frame presentation run on one dedicated Kotlin render thread. Rust serializes JNI lifecycle calls with a mutex. The renderer owns both `wgpu::Surface` and the acquired window; the surface is declared before its backing window so it is dropped first. Kotlin stops and joins the render thread before releasing the native surface. Pause releases wgpu resources; resume reacquires a fresh window and rebuilds the surface.
