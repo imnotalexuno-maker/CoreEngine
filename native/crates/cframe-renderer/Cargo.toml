@@ -5,6 +5,10 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+cframe-core.workspace = true
+cframe-scene.workspace = true
+bytemuck.workspace = true
+glam.workspace = true
 ndk = { version = "0.9", features = ["nativewindow"] }
 raw-window-handle = "0.6.2"
 wgpu = { version = "0.19.4", default-features = false, features = ["wgsl"] }

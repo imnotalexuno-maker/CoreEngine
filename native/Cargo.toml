@@ -12,6 +12,8 @@ cframe-core = { path = "crates/cframe-core" }
 cframe-android = { path = "crates/cframe-android" }
 cframe-renderer = { path = "crates/cframe-renderer" }
 cframe-scene = { path = "crates/cframe-scene" }
+bytemuck = { version = "1.25", features = ["derive"] }
+glam = "0.30"
 rook-dom = { git = "https://github.com/AsyncFinn/rook", rev = "81690e1c417c5c73b09e9330461990cf2bfc1985" }
 rook-types = { git = "https://github.com/AsyncFinn/rook", rev = "81690e1c417c5c73b09e9330461990cf2bfc1985" }
 rook-physics = { git = "https://github.com/AsyncFinn/rook", rev = "81690e1c417c5c73b09e9330461990cf2bfc1985" }
