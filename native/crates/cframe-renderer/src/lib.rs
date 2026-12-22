@@ -240,7 +240,7 @@ fn build_vertices(parts: &[RenderPart]) -> Vec<Vertex> {
     ];
     for part in parts {
         let center = [part.center.x, part.center.y, part.center.z];
-        let size = [part.size.x(), part.size.y(), part.size.z()];
+        let size = [part.size.x, part.size.y, part.size.z];
         for face in FACES {
             for index in [0usize,1,2,0,2,3] {
                 let p = face[index];
