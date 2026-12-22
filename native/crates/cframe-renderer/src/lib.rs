@@ -33,7 +33,7 @@ impl GpuRenderer {
         });
 
         let target = wgpu::SurfaceTargetUnsafe::RawHandle {
-            raw_display_handle: Some(RawDisplayHandle::Android(AndroidDisplayHandle::new())),
+            raw_display_handle: RawDisplayHandle::Android(AndroidDisplayHandle::new()),
             raw_window_handle: RawWindowHandle::AndroidNdk(AndroidNdkWindowHandle::new(
                 window.ptr().cast(),
             )),
@@ -159,3 +159,4 @@ impl GpuRenderer {
         frame.present();
     }
 }
+
