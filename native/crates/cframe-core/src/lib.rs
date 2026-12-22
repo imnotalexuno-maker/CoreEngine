@@ -56,10 +56,10 @@ impl RobloxRuntime {
         }
 
         let character = dom.create_by_name("Model")?;
-        dom.set_name(character, "LocalPlayer")?;
+        dom.set_name(character, "LocalPlayer".to_owned())?;
         dom.set_parent(character, Some(workspace))?;
         let humanoid = dom.create_by_name("Humanoid")?;
-        dom.set_name(humanoid, "Humanoid")?;
+        dom.set_name(humanoid, "Humanoid".to_owned())?;
         dom.set_parent(humanoid, Some(character))?;
         let root_part = create_part(
             &mut dom,
