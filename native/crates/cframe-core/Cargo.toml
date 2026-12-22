@@ -7,3 +7,4 @@ license.workspace = true
 [dependencies]
 rook-dom.workspace = true
 rook-types.workspace = true
+rook-physics.workspace = true
