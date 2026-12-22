@@ -6,9 +6,16 @@ android {
     namespace = "com.cframe.engine"
     compileSdk = 36
     ndkVersion = "28.2.13676358"
-    defaultConfig { applicationId = "com.cframe.engine"; minSdk = 26; targetSdk = 36; versionCode = 3; versionName = "0.0.3-indev"; ndk { abiFilters += "arm64-v8a" }
-        buildConfigField("String", "ROBLOX_CLIENT_ID", "\"7084150431457058731\")
-        buildConfigField("String", "ROBLOX_REDIRECT_URI", "\"http://localhost:48291/callback\")
+    defaultConfig {
+        applicationId = "com.cframe.engine"
+        minSdk = 26
+        targetSdk = 36
+        versionCode = 3
+        versionName = "0.0.3-indev"
+        ndk { abiFilters += "arm64-v8a" }
+        buildConfigField("String", "ROBLOX_CLIENT_ID", "\"7084150431457058731\"")
+        buildConfigField("String", "ROBLOX_REDIRECT_URI", "\"http://localhost:48291/callback\"")
+    }
     buildFeatures { compose = true; buildConfig = true }
 }
 
